@@ -164,6 +164,8 @@ def _get_corr_matrix(corr, rho):
                     "the paths axis, not an array with shape {}"
                     .format(rho.shape))
         if callable(rho):
+            corr = _const_rho_to_corr(rho)
+        else:
 
             def corr(t):
                 return _const_rho_to_corr(rho(t))
@@ -171,8 +173,6 @@ def _get_corr_matrix(corr, rho):
             corr.shape = None if rho_shape is None else \
                 (2, 2) if rho_shape == () else \
                 (2*rho_shape[0], 2*rho_shape[0])
-        else:
-            corr = _const_rho_to_corr(rho)
 
     return corr
 
