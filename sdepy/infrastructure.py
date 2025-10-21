@@ -2046,6 +2046,20 @@ class true_source(source):
     new_outside
     """
 
+    # interface vs subclasses
+    # -----------------------
+
+    def init(self):
+        return np.full(self.vshape + (self.paths,),
+                       fill_value=self.z0,
+                       dtype=self.dtype)
+
+    def getvalue(self, z):
+        return z
+
+    def getsize(self, z):
+        return z.size
+
     def __init__(self, *, paths=1, vshape=(), dtype=None,
                  rtol='max', t0=0., z0=0.):
         self.paths, self.vshape, self.dtype = paths, vshape, dtype
@@ -2059,6 +2073,37 @@ class true_source(source):
         # initialize memory lists
         self._zlist = [self.init()]
         self._tlist = [float(self.t0)]
+
+    def new_outside(self, z, t, s):
+        """
+        Generate a new process increment, at a time s above or below
+        those of formerly realized values.
+
+        Parameters
+        ----------
+        z : array
+            Formerly realized value of the source at time ``t``.
+        t, s : float
+            ``t`` is the highest (lowest) time of former realizations,
+            and s is above (below) ``t``.
+
+        Returns
+        -------
+        array
+            Value of the source at ``s``, conditional on formerly
+            realized value ``z`` at ``t``. Should be defined by subclasses.
+            Defaults to an array of ``numpy.nan``.
+        """
+        return z + np.nan
+
+    @property
+    def t(self):
+        """
+        Returns a copy of the time points at which source values
+        have been stored from previous evaluations, as an array,
+        or an empty array for sources without memory.
+        """
+        return np.array(self._tlist, dtype=float)
 
     def __getitem__(self, index):
         """
@@ -2078,18 +2123,6 @@ class true_source(source):
         all 10 values of ``s(t2)`` and return the leading two.
         """
         return _indexed_true_source(self, index)
-
-    def __call__(self, t, dt=None):
-        """See true_source class documentation."""
-
-        if dt is None:
-            t = np.asarray(t)
-            return self._retrieve_old_or_generate_new(t)
-        else:
-            t, dt = np.broadcast_arrays(t, dt)
-            s = t + dt
-            return (self._retrieve_old_or_generate_new(s) -
-                    self._retrieve_old_or_generate_new(t))
 
     def _retrieve_old_or_generate_new(self, s):
         output_shape = s.shape + self.vshape + (self.paths,)
@@ -2123,35 +2156,28 @@ class true_source(source):
 
         return output
 
-    # interface vs subclasses
-    # -----------------------
+    def __call__(self, t, dt=None):
+        """See true_source class documentation."""
 
-    def init(self):
-        return np.full(self.vshape + (self.paths,),
-                       fill_value=self.z0,
-                       dtype=self.dtype)
+        if dt is None:
+            t = np.asarray(t)
+            return self._retrieve_old_or_generate_new(t)
+        else:
+            t, dt = np.broadcast_arrays(t, dt)
+            s = t + dt
+            return (self._retrieve_old_or_generate_new(s) -
+                    self._retrieve_old_or_generate_new(t))
 
-    def new_outside(self, z, t, s):
+    # convenience properties
+    # ----------------------
+
+    @property
+    def size(self):
         """
-        Generate a new process increment, at a time s above or below
-        those of formerly realized values.
-
-        Parameters
-        ----------
-        z : array
-            Formerly realized value of the source at time ``t``.
-        t, s : float
-            ``t`` is the highest (lowest) time of former realizations,
-            and s is above (below) ``t``.
-
-        Returns
-        -------
-        array
-            Value of the source at ``s``, conditional on formerly
-            realized value ``z`` at ``t``. Should be defined by subclasses.
-            Defaults to an array of ``numpy.nan``.
+        Returns the number of stored scalar values from previous
+        evaluations, or 0 for sources without memory.
         """
-        return z + np.nan
+        return sum(self.getsize(z) for z in self._zlist)
 
     def new_inside(self, z1, z2, t1, t2, s):
         """
@@ -2176,32 +2202,6 @@ class true_source(source):
             of ``numpy.nan``.
         """
         return z1 + np.nan
-
-    def getvalue(self, z):
-        return z
-
-    def getsize(self, z):
-        return z.size
-
-    # convenience properties
-    # ----------------------
-
-    @property
-    def size(self):
-        """
-        Returns the number of stored scalar values from previous
-        evaluations, or 0 for sources without memory.
-        """
-        return sum(self.getsize(z) for z in self._zlist)
-
-    @property
-    def t(self):
-        """
-        Returns a copy of the time points at which source values
-        have been stored from previous evaluations, as an array,
-        or an empty array for sources without memory.
-        """
-        return np.array(self._tlist, dtype=float)
 
 
 class true_wiener_source(true_source):
