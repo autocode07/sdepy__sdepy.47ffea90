@@ -2747,41 +2747,8 @@ class montecarlo:
         self._paths[0] += sample_paths
 
     def _update_moments(self, isfirst, sample, max_moment=4):
-        if isfirst:
-            # initialize moments upon first call (this sets vshape)
-            vshape = sample.shape[:-1]
-            dtype = ((sample.dtype if sample.dtype.kind == 'f'
-                      else float) if self.dtype is None
-                     else self.dtype)
-            self._moments = tuple(np.zeros(vshape, dtype=dtype)
-                                  for i in range(max_moment))
-            self._mean = np.zeros(vshape, dtype=dtype)
-            self._center = sample.mean(axis=-1).astype(dtype)
-
-        # number of paths already stored N and new to be added M
-        N, M = self.paths, sample.shape[-1]
-
-        # allocate memory
-        s = tuple(np.zeros(sample.shape, float)
-                  for k in range(max_moment))
-
-        # compute powers of (sample - self._center)
-        s[0][...] = sample - self._center[..., np.newaxis]
-        for i in range(1, max_moment):
-            s[i][...] = s[i-1]*s[0]
-
-        # compute moments (centered on the average of the first sample)
-        # and cumulate with previous results
-        for i in range(max_moment):
-            sample_moment = s[i].mean(axis=-1)
-            self._moments[i][...] = \
-                (N*self._moments[i] + M*sample_moment)/(N + M)
-
-        # compute cumulated mean
-        self._mean[...] = (N*self._mean + M*sample.mean(axis=-1))/(N + M)
-
-        # release memory
-        del s
+        """TODO: Implement this function"""
+        pass
 
     def _update_histogram(self, isfirst, sample):
         # if no histogram is required, exit
