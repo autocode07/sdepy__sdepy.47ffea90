@@ -1407,19 +1407,6 @@ class wiener_source(source):
             else:
                 # --- time-dependent correlations
                 dz = np.empty(tshape + vshape[:-1] + (paths, M), dtype=dtype)
-                for i in np.ndindex(tshape):
-                    # generate dz[i], shaped as ``vshape[:-1] + (paths, M)``
-                    cov = corr(t[i] + dt[i]/2)
-                    # this approximates (integral of corr(t) from t to t+dt)/dt
-                    if cov.ndim == 3:
-                        if cov.shape[2] != 1:
-                            raise ValueError(
-                                'invalid correlation matrix shape {}'
-                                .format(cov.shape))
-                        cov = cov[..., 0]  # remove paths axis if present
-                    dz[i] = np.random.multivariate_normal(
-                        mean=mean, cov=cov, size=vshape[:-1] + (paths,)
-                        )
             # reshape dz to ``tshape + vshape + (paths,)``
             dz = dz.swapaxes(-1, -2)
             if dz.shape != tshape + vshape + (paths,):
