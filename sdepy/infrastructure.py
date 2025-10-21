@@ -1872,7 +1872,7 @@ class cpoisson_source(source):
         for i in np.ndindex(dt.shape):
             dn_positive_i = sign_dt[i]*dn[i]
             nmax = (dn_positive_i).max()
-            rv = y(t[i] + dt[i]/2) if callable(y) else y
+            rv = y(t[i] + 2) if callable(y) else y
             for j in range(1, nmax+1):
                 index = (dn_positive_i == j)
                 if index.any():
