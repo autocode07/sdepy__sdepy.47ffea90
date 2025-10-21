@@ -1706,27 +1706,6 @@ def rvmap(f, y):
 
     time_dependent_f = _signature(f)[0][0] in ('t', 's')
 
-    if callable(y) or time_dependent_f:
-        def new_y(t):
-            yt = y(t) if callable(y) else y
-
-            class new_yt_class:
-                def rvs(self, size):
-                    return (f(t, yt.rvs(size)) if time_dependent_f
-                            else f(yt.rvs(size)))
-
-            new_yt = new_yt_class()
-            return new_yt
-        return new_y
-    else:
-
-        class new_y_class:
-            def rvs(self, size):
-                return f(y.rvs(size))
-
-        new_y = new_y_class()
-        return new_y
-
 
 def _exp_mean(rv, eps=0.00001):
     """
