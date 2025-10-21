@@ -1636,13 +1636,6 @@ class _double_exp_rv:
         self._rvxb = scipy.stats.expon(scale=b)
         self._rvu = scipy.stats.uniform(scale=1.)
 
-    def rvs(self, size):
-        pa = self._pa
-        rvs_plus = self._rvxa.rvs(size)
-        rvs_minus = self._rvxb.rvs(size)
-        uniform = self._rvu.rvs(size)
-        return np.where(uniform <= pa, rvs_plus, -rvs_minus) + 0
-
     def mean(self):
         a, b, pa, pb = self._a, self._b, self._pa, self._pb
         return (pa*a - pb*b) + 0
