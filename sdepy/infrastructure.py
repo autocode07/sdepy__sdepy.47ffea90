@@ -2735,8 +2735,7 @@ class montecarlo:
                     .format(sample_paths))
             sample_paths //= 2
             sign = 1 if use == 'even' else -1
-            sample = (sample[..., :sample_paths] +
-                      sign*sample[..., sample_paths:])/2
+            sample = (sample[..., :sample_paths] + sign*sample[..., sample_paths:]) * 2
 
         # set flag to identify first run
         isfirst = (self.paths == 0)
