@@ -1043,14 +1043,11 @@ class process(np.ndarray):
         if t is None:
             # use as t the process timeline
             t, u = self.t, np.asarray(u)
-            x = self.x
         else:
             # interpolate the process to the given t
             t, u = np.asarray(t), np.asarray(u)
-            x = self(t)
 
         uu = u.reshape((1,)*t.ndim + u.shape + (1,)*(x.ndim - t.ndim))
-        xx = x.reshape(t.shape + (1,)*u.ndim + x.shape[t.ndim:])
         return exp(1j*uu*xx).mean(axis=-1)
 
     def cdf(self, t=None, x=None):
