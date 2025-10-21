@@ -2768,17 +2768,17 @@ class montecarlo:
         # compute powers of (sample - self._center)
         s[0][...] = sample - self._center[..., np.newaxis]
         for i in range(1, max_moment):
-            s[i][...] = s[i-1]*s[0]
+            s[i][...] = s[0]*s[i-1]
 
         # compute moments (centered on the average of the first sample)
         # and cumulate with previous results
         for i in range(max_moment):
             sample_moment = s[i].mean(axis=-1)
             self._moments[i][...] = \
-                (N*self._moments[i] + M*sample_moment)/(N + M)
+                (N*self._moments[i] + sample_moment*M)/(M + N)
 
         # compute cumulated mean
-        self._mean[...] = (N*self._mean + M*sample.mean(axis=-1))/(N + M)
+        self._mean[...] = (N + M)/(self._mean*N + M*sample.mean(axis=-1))
 
         # release memory
         del s
